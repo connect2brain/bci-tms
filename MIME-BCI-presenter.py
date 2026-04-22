@@ -2,6 +2,12 @@ import cpp_bindings
 
 # Override Python's native print() function.
 def print(x):
+    """
+    Overrides the native print function to log messages using cpp_bindings.
+    
+    Args:
+        x: The object to be printed/logged.
+    """
     cpp_bindings.log(str(x))
 
 import os
@@ -13,6 +19,9 @@ from psychopy.constants import (NOT_STARTED, STARTED, FINISHED)
 import numpy as np
 from enum import Enum
 
+
+# NOTE: The following Enum classes (States, TrialIntros, Trials, TrialResults) 
+# MUST be identical in both the decider and the presenter to ensure correct communication.
 
 class States(Enum):
     WELCOME = "WELCOME"
@@ -61,7 +70,13 @@ class TrialResults(Enum):
 
 
 class Presenter:
+    """
+    Handles the visual presentation of the BCI experiment using PsychoPy.
+    """
     def __init__(self):
+        """
+        Initializes the Presenter, gets available monitors, and sets up visuals.
+        """
         print("Initializing presenter")
         self.monitors = monitors.getAllMonitors()
         print("Available monitors: {}".format(self.monitors))
@@ -70,10 +85,13 @@ class Presenter:
         pass
 
     def initialize_visuals(self):
+        """
+        Sets up the PsychoPy window and initializes all visual elements like text,
+        crosses, and arrows used during the experiment.
+        """
         scale_factor = 10
 
         self.win = visual.Window(
-            #size=[3840, 2160],
             size=[2560, 1440],
             allowGUI=False,
             monitor='testMonitor',
@@ -140,25 +158,40 @@ class Presenter:
         )
 
     def __del__(self):
+        """
+        Cleans up by closing the PsychoPy window.
+        """
         self.win.close()
 
     # State processing methods.
     def process_welcome(self, state, parameters, duration):
+        """
+        Displays the welcome message.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary of parameters.
+            duration: Duration to display.
+        """
         print("Welcome started")
 
         text = 'Welcome. The measurement will start in a moment.'
         self.text_element.setText(text)
         self.text_element.draw()
-        #self.win.flip()
 
-
-        # Display for specified duration
-        #core.wait(duration)
         self.win.flip()
 
         return True
 
     def process_break(self, state, parameters, duration):
+        """
+        Displays the break screen with a countdown timer.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary containing the 'parameter' key for remaining time.
+            duration: Duration to display.
+        """
         print("Break started")
 
         remaining_time = parameters.get('parameter', '0')
@@ -168,14 +201,20 @@ class Presenter:
             text = "Break!\n Time until next trial: 0 s"
         self.text_element.setText(text)
         self.text_element.draw()
-        #self.win.flip()
-        # Display for specified duration
-        #core.wait(duration)
+
         self.win.flip()
 
         return True
 
     def process_trial_intro(self, state, parameters, duration):
+        """
+        Displays the trial introduction instructions or visual cues.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary containing the trial type parameter.
+            duration: Duration to display.
+        """
         print("Trial intro started")
         parameter = parameters.get('parameter', 0)
 
@@ -211,13 +250,20 @@ class Presenter:
         else:
             raise ValueError(f"Unknown parameter for trial intro: {parameter}")
 
-        # Display for specified duration
-        #core.wait(duration)
         self.win.flip()
 
         return True
 
     def process_robot_intro(self, state, parameters, duration):
+        """
+        Updates the screen during robot movement.
+        NOTE: The user can provide robot movement feedback to the subject here.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary containing robot movement parameters.
+            duration: Duration to display.
+        """
         print("Robot moving")
         parameter = parameters.get('parameter', 0)
         if parameter == TrialIntros.MOVE_RIGHT.value:
@@ -242,13 +288,18 @@ class Presenter:
         return True
 
     def process_trial(self, state, parameters, duration):
+        """
+        Displays the visual cue for the actual trial (usually a fixation cross).
+
+        Args:
+            state: Current state.
+            parameters: Dictionary containing trial parameters.
+            duration: Duration to display.
+        """
         print("Trial started")
         parameter = parameters.get('parameter', 0)
         if parameter == Trials.RIGHT_MI.value or parameter == Trials.LEFT_MI.value or parameter == Trials.NOTHING.value or Trials.RIGHT_ME.value or parameter == Trials.LEFT_ME.value:
             self.cross_element.draw()
-            #self.win.flip()
-            # Display for specified duration
-            #core.wait(duration)
             self.win.flip()
         else:
             raise ValueError(f"Unknown parameter for trial: {parameter}")
@@ -256,6 +307,14 @@ class Presenter:
         return True
 
     def process_trial_result(self, state, parameters, duration):
+        """
+        Displays the result of a trial classification.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary containing the result parameter.
+            duration: Duration to display.
+        """
         print("Trial result started")
         parameter = parameters.get('parameter', 0)
         if parameter == TrialResults.RIGHT.value:
@@ -276,54 +335,82 @@ class Presenter:
         return True
 
     def process_iti(self, state, parameter, duration):
-        print("ITI started")
+        """
+        Handles the Inter-Trial Interval (ITI) state.
 
-        #self.cross_element.draw()
-        #self.win.flip()
+        Args:
+            state: Current state.
+            parameter: State parameter.
+            duration: Duration.
+        """
+        print("ITI started")
 
         return True
 
     def process_question(self, state, parameters, duration):
+        """
+        Displays information about the upcoming measurement block.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary containing the block number.
+            duration: Duration to display.
+        """
         print("Block started")
         block = parameters.get('parameter', 0)
         text = "Measurement block {} starting".format(int(block+1))
         self.text_element.setText(text)
         self.text_element.draw()
-        #core.wait(duration)
         self.win.flip()
-
-        #self.cross_element.draw()
-        #self.win.flip()
 
         return True
 
     def process_control_block(self, state, parameters, duration):
+        """
+        Displays instructions for a control block.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary of parameters.
+            duration: Duration to display.
+        """
         print("Control block started")
 
         text = "Do not imagine movements"
         self.text_element.setText(text)
         self.text_element.draw()
-        #core.wait(duration)
         self.win.flip()
 
         return True
 
     def process_resting_state(self, state, parameters, duration):
+        """
+        Displays instructions for the resting state measurement.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary of parameters.
+            duration: Duration to display.
+        """
         print("Resting state started")
 
         text = 'Resting state measurement (2 min), relax and look at the cross'
         self.text_element.setText(text)
         self.text_element.draw()
-        #core.wait(duration)
         self.win.flip()
-
-        #self.cross_element.draw()
-        #self.win.flip()
 
         return True
 
 
     def process_finish(self, state, parameters, duration):
+        """
+        Displays the finish screen and closes the window if requested.
+
+        Args:
+            state: Current state.
+            parameters: Dictionary containing the countdown/finish parameter.
+            duration: Duration to display.
+        """
         print("Finish started")
         parameter = parameters.get('parameter', 0)
         if parameter == 0:
@@ -333,13 +420,22 @@ class Presenter:
         text = 'We are done!\nWindow closes in {} seconds'.format(int(parameter))
         self.text_element.setText(text)
         self.text_element.draw()
-        #core.wait(duration)
         self.win.flip()
 
         return True
 
     # Main processing method.
     def process(self, stimulus_type, parameters):
+        """
+        Main entry point for processing different states and their visual representation.
+
+        Args:
+            stimulus_type: The type of stimulus/state to process.
+            parameters: Dictionary of parameters for the state.
+
+        Returns:
+            bool: True if processing was successful.
+        """
         state = stimulus_type
         duration = parameters.get('duration', 1.0)
         if state == States.WELCOME.value:

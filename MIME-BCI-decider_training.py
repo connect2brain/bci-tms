@@ -8,8 +8,17 @@ import cpp_bindings
 
 # Override Python's native print() function.
 def print(x):
+    """
+    Overrides the native print function to log messages using cpp_bindings.
+    
+    Args:
+        x: The object to be printed/logged.
+    """
     cpp_bindings.log(str(x))
 
+
+# NOTE: The following Enum classes (States, TrialIntros, Trials, TrialResults) 
+# MUST be identical in both the decider and the presenter to ensure correct communication.
 
 class States(Enum):
     WELCOME = "WELCOME"
@@ -56,9 +65,15 @@ class TrialResults(Enum):
 
 
 class StateFactory:
+    """
+    A factory class to manage and build the sequence of states for the BCI experiment.
+    """
     WELCOME_DURATION = 4.0
 
     def __init__(self):
+        """
+        Initializes the StateFactory with an empty state sequence and resets state tracking.
+        """
         self.state_sequence = []
 
         self.current_state_index = None
@@ -67,6 +82,12 @@ class StateFactory:
 
     # State sequence-related methods.
     def append_welcome(self, checkpoint=False):
+        """
+        Appends a welcome state to the sequence.
+
+        Args:
+            checkpoint (bool): Whether this state is a checkpoint for navigation.
+        """
         self.state_sequence.append({
             'state': States.WELCOME.value,
             'parameter': 0,
@@ -75,6 +96,14 @@ class StateFactory:
         })
 
     def append_trial_intro(self, trial_intro, duration, checkpoint=False):
+        """
+        Appends a trial introduction state to the sequence.
+
+        Args:
+            trial_intro (TrialIntros): The type of trial introduction.
+            duration (float): Duration of the intro.
+            checkpoint (bool): Whether this state is a checkpoint.
+        """
         self.state_sequence.append({
             'state': States.TRIAL_INTRO.value,
             'parameter': trial_intro.value,
@@ -83,6 +112,13 @@ class StateFactory:
         })
 
     def append_trial(self, moves, checkpoint=False):
+        """
+        Appends one or more trial states to the sequence.
+
+        Args:
+            moves (list): List of dictionaries containing 'move' (Trials enum) and 'duration'.
+            checkpoint (bool): Whether this state is a checkpoint.
+        """
         for move in moves:
             self.state_sequence.append({
                 'state': States.TRIAL.value,
@@ -92,6 +128,13 @@ class StateFactory:
             })
 
     def append_iti(self, duration, checkpoint=False):
+        """
+        Appends an Inter-Trial Interval (ITI) state to the sequence.
+
+        Args:
+            duration (float): Duration of the ITI.
+            checkpoint (bool): Whether this state is a checkpoint.
+        """
         self.state_sequence.append({
             'state': States.ITI.value,
             'parameter': 0,
@@ -100,6 +143,14 @@ class StateFactory:
         })
 
     def append_question(self, question_index, duration, checkpoint=True):
+        """
+        Appends a question/block info state to the sequence.
+
+        Args:
+            question_index (int): Index of the question or block.
+            duration (float): Duration to display.
+            checkpoint (bool): Whether this state is a checkpoint.
+        """
         self.state_sequence.append({
             'state': States.QUESTION.value,
             'parameter': question_index,
@@ -108,6 +159,13 @@ class StateFactory:
         })
 
     def append_break(self, duration, checkpoint=False):
+        """
+        Appends a series of break states (1 second each) to form a longer break.
+
+        Args:
+            duration (int): Total duration of the break in seconds.
+            checkpoint (bool): Whether these states are checkpoints.
+        """
         while duration >= 0:
             self.state_sequence.append({
                 'state': States.BREAK.value,
@@ -118,6 +176,13 @@ class StateFactory:
             duration -= 1
 
     def append_resting_state_intro(self, duration, checkpoint=False):
+        """
+        Appends a resting state introduction to the sequence.
+
+        Args:
+            duration (float): Duration of the intro.
+            checkpoint (bool): Whether this state is a checkpoint.
+        """
         self.state_sequence.append({
             'state': States.RESTING_STATE.value,
             'parameter': 0,
@@ -126,6 +191,13 @@ class StateFactory:
         })
 
     def append_finish(self, duration, checkpoint=True):
+        """
+        Appends a series of finish states (1 second each) to the sequence.
+
+        Args:
+            duration (int): Total duration of the finish state in seconds.
+            checkpoint (bool): Whether these states are checkpoints.
+        """
         while duration >= 0:
             self.state_sequence.append({
                 'state': States.FINISH.value,
@@ -136,6 +208,9 @@ class StateFactory:
             duration -= 1
 
     def append_trigger(self):
+        """
+        Appends a trigger state to the sequence. Used for synchronization.
+        """
         self.state_sequence.append({
             'state': States.TRIGGER.value,
             'parameter': 0,
@@ -145,6 +220,15 @@ class StateFactory:
 
     # State-related methods.
     def update_state(self, current_time):
+        """
+        Checks if the current state has expired and advances to the next state if so.
+
+        Args:
+            current_time (float): The current experiment time.
+
+        Returns:
+            tuple: (current_state dictionary, changed boolean)
+        """
         changed = self.current_state is None or current_time - self.current_state_start_time >= self.current_state['duration']
 
         if changed:
@@ -160,12 +244,25 @@ class StateFactory:
         return self.current_state, changed
 
     def go_to_state(self, state_index, current_time):
+        """
+        Jumps to a specific state in the sequence.
+
+        Args:
+            state_index (int): Index of the state to jump to.
+            current_time (float): Current experiment time.
+        """
         self.current_state_index = state_index
         self.current_state = self.state_sequence[state_index]
 
         self.current_state_start_time = current_time
 
     def go_to_next_checkpoint(self, current_time):
+        """
+        Advances the sequence to the next available checkpoint state.
+
+        Args:
+            current_time (float): Current experiment time.
+        """
         for i in range(self.current_state_index + 1, len(self.state_sequence)):
             if self.state_sequence[i]['checkpoint']:
                 # A bit hacky: where does i - 1 come from?
@@ -173,15 +270,36 @@ class StateFactory:
                 break
 
     def set_state_parameter_for_next_state(self, parameter):
+        """
+        Sets a parameter for the state immediately following the current one.
+
+        Args:
+            parameter: The parameter value to set.
+        """
         self.state_sequence[self.current_state_index + 1]['parameter'] = parameter
 
     def set_state_parameter(self, parameter):
+        """
+        Sets a parameter for the current state.
+
+        Args:
+            parameter: The parameter value to set.
+        """
         self.current_state['parameter'] = parameter
 
     def set_state_duration(self, duration):
+        """
+        Overrides the duration of the current state.
+
+        Args:
+            duration (float): New duration for the state.
+        """
         self.current_state['duration'] = duration
 
     def end_state(self):
+        """
+        Immediately ends the current state by setting its duration to 0.
+        """
         self.current_state['duration'] = 0
 
 
@@ -192,6 +310,10 @@ class ClassifierOutput(Enum):
 
 
 class Decider:
+    """
+    Main logic controller for the BCI experiment. Manages state transitions,
+    data collection, and experimental parameters.
+    """
     NUMBER_OF_TRIALS = 10
     NUMBER_OF_EPOCHS = NUMBER_OF_TRIALS * 3
     UPPER_LIMIT_OF_TRAINING_DURATION = 500  # seconds
@@ -206,14 +328,20 @@ class Decider:
     TOTAL_NUMBER_OF_BLOCKS_FOR_TRAINING = 5
 
     def __init__(self, num_of_eeg_channels, num_of_emg_channels, sampling_frequency):
+        """
+        Initializes the Decider, sets up buffers, and prepares the state sequence.
+
+        Args:
+            num_of_eeg_channels (int): Number of EEG channels.
+            num_of_emg_channels (int): Number of EMG channels.
+            sampling_frequency (float): Sampling frequency of the data.
+        """
         self.num_of_eeg_channels = num_of_eeg_channels
         self.num_of_emg_channels = num_of_emg_channels
         self.sampling_frequency = sampling_frequency
         self.current_eeg_buffer = np.zeros((self.num_of_eeg_channels, int(self.TRIAL_DURATION * self.sampling_frequency)))
         self.last_full_eeg_buffer = np.zeros((self.num_of_eeg_channels, int(self.TRIAL_DURATION * self.sampling_frequency)))
         self.training_set = np.zeros((self.NUMBER_OF_EPOCHS*3, self.num_of_eeg_channels, int(self.TRIAL_DURATION * self.sampling_frequency)))
-        #self.calibration_labels = np.concatenate([np.zeros(self.NUMBER_OF_EPOCHS), np.ones(self.NUMBER_OF_EPOCHS) , 2*np.ones(self.NUMBER_OF_EPOCHS)])
-        #np.random.shuffle(self.calibration_labels)
         self.eeg_buffer_index = 0
         self.current_epoch = 0
 
@@ -285,6 +413,12 @@ class Decider:
         self.create_state_sequence()
 
     def get_configuration(self):
+        """
+        Returns the initial configuration for the decider.
+
+        Returns:
+            dict: Configuration parameters.
+        """
         return {
             'processing_interval_in_samples': 1,  # Process once per second
             'process_on_trigger': False,
@@ -294,6 +428,9 @@ class Decider:
         }
 
     def create_state_sequence(self):
+        """
+        Builds the entire experimental protocol sequence using StateFactory.
+        """
         state_factory = StateFactory()
         state_factory.append_trigger()
         state_factory.append_welcome()
@@ -323,6 +460,25 @@ class Decider:
         self.state_factory = state_factory
 
     def process(self, current_time, timestamps, valid_samples, eeg_buffer, emg_buffer, current_sample_index, ready_for_trial, is_trigger, is_event, event_type, coil_at_target):
+        """
+        Processes incoming EEG/EMG data, updates experimental state, and manages triggers.
+
+        Args:
+            current_time (float): Current experiment time.
+            timestamps: Data timestamps.
+            valid_samples: Number of valid samples in the buffers.
+            eeg_buffer: Buffer containing EEG data.
+            emg_buffer: Buffer containing EMG data.
+            current_sample_index: Index of the current sample.
+            ready_for_trial: Flag indicating system readiness.
+            is_trigger (bool): Whether a trigger was received.
+            is_event (bool): Whether an event occurred.
+            event_type: Type of event.
+            coil_at_target: TMS coil status.
+
+        Returns:
+            dict or None: Sensory stimuli or timed triggers to be executed.
+        """
         # Update the current state if needed.
         current_state, changed = self.state_factory.update_state(current_time)
         if current_state is None:
