@@ -5,8 +5,6 @@ import numpy as np
 from collections import deque
 import cpp_bindings
 
-
-# Override Python's native print() function.
 def print(x):
     """
     Overrides the native print function to log messages using cpp_bindings.
@@ -129,7 +127,7 @@ class StateFactory:
 
     def append_iti(self, duration, checkpoint=False):
         """
-        Appends an Inter-Trial Interval (ITI) state to the sequence.
+        Appends an inter-trial interval (ITI) state to the sequence.
 
         Args:
             duration (float): Duration of the ITI.
@@ -144,7 +142,7 @@ class StateFactory:
 
     def append_question(self, question_index, duration, checkpoint=True):
         """
-        Appends a question/block info state to the sequence.
+        Appends a block info state to the sequence.
 
         Args:
             question_index (int): Index of the question or block.
@@ -209,7 +207,7 @@ class StateFactory:
 
     def append_trigger(self):
         """
-        Appends a trigger state to the sequence. Used for synchronization.
+        Appends a trigger state to the sequence. Used for synchronization for offline processing.
         """
         self.state_sequence.append({
             'state': States.TRIGGER.value,
@@ -218,7 +216,6 @@ class StateFactory:
             'checkpoint': False,
         })
 
-    # State-related methods.
     def update_state(self, current_time):
         """
         Checks if the current state has expired and advances to the next state if so.
@@ -243,65 +240,6 @@ class StateFactory:
 
         return self.current_state, changed
 
-    def go_to_state(self, state_index, current_time):
-        """
-        Jumps to a specific state in the sequence.
-
-        Args:
-            state_index (int): Index of the state to jump to.
-            current_time (float): Current experiment time.
-        """
-        self.current_state_index = state_index
-        self.current_state = self.state_sequence[state_index]
-
-        self.current_state_start_time = current_time
-
-    def go_to_next_checkpoint(self, current_time):
-        """
-        Advances the sequence to the next available checkpoint state.
-
-        Args:
-            current_time (float): Current experiment time.
-        """
-        for i in range(self.current_state_index + 1, len(self.state_sequence)):
-            if self.state_sequence[i]['checkpoint']:
-                # A bit hacky: where does i - 1 come from?
-                self.go_to_state(i - 1, current_time)
-                break
-
-    def set_state_parameter_for_next_state(self, parameter):
-        """
-        Sets a parameter for the state immediately following the current one.
-
-        Args:
-            parameter: The parameter value to set.
-        """
-        self.state_sequence[self.current_state_index + 1]['parameter'] = parameter
-
-    def set_state_parameter(self, parameter):
-        """
-        Sets a parameter for the current state.
-
-        Args:
-            parameter: The parameter value to set.
-        """
-        self.current_state['parameter'] = parameter
-
-    def set_state_duration(self, duration):
-        """
-        Overrides the duration of the current state.
-
-        Args:
-            duration (float): New duration for the state.
-        """
-        self.current_state['duration'] = duration
-
-    def end_state(self):
-        """
-        Immediately ends the current state by setting its duration to 0.
-        """
-        self.current_state['duration'] = 0
-
 
 class ClassifierOutput(Enum):
     RIGHT = 0
@@ -311,21 +249,19 @@ class ClassifierOutput(Enum):
 
 class Decider:
     """
-    Main logic controller for the BCI experiment. Manages state transitions,
+    Main logic controller. Manages state transitions,
     data collection, and experimental parameters.
     """
     NUMBER_OF_TRIALS = 10
     NUMBER_OF_EPOCHS = NUMBER_OF_TRIALS * 3
-    UPPER_LIMIT_OF_TRAINING_DURATION = 500  # seconds
     BREAK_DURATION = 20
     LONG_BREAK_DURATION = 120
-    TRIAL_DURATION = 1.5 #in seconds
+    TRIAL_DURATION = 1.5 # seconds
     INTRO_DURATION = 6
     ARROW_DURATION = 1
     RESTING_INTRO_DURATION = 6
     RESTING_DURATION = 120
     TOTAL_NUMBER_OF_BLOCKS = 20
-    TOTAL_NUMBER_OF_BLOCKS_FOR_TRAINING = 5
 
     def __init__(self, num_of_eeg_channels, num_of_emg_channels, sampling_frequency):
         """
@@ -350,11 +286,9 @@ class Decider:
         self.current_state_index = None
         self.current_state = None
         self.current_state_start_time = None
-
-        # Not using mTMS; so not targets.
         self.targets = []
 
-        # Open a file with the current timestamp formatted as %Y-%m-%d-%H-%M-%S. Append a path
+        # Open a file with the current timestamp.
         path = '../eeg_recorder/preprocessed/'
         filename = time.strftime("%Y-%m-%d-%H-%M-%S") + "_triggers.txt"
 
