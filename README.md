@@ -13,6 +13,11 @@ Coming soon!
 Department of Neuroscience and Biomedical Engineering, Aalto University, Espoo, Finland
 
 ---
+## License
+
+This project is licensed under the GPL v3 License - see the [LICENSE](https://github.com/connect2brain/bci-tms/blob/main/LICENSE) file for details.
+
+---
 
 ## Overview
 
