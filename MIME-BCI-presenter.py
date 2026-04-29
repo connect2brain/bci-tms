@@ -2,12 +2,6 @@ import cpp_bindings
 
 # Override Python's native print() function.
 def print(x):
-    """
-    Overrides the native print function to log messages using cpp_bindings.
-    
-    Args:
-        x: The object to be printed/logged.
-    """
     cpp_bindings.log(str(x))
 
 import os
@@ -169,7 +163,7 @@ class Presenter:
         Displays the welcome message.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary of parameters.
             duration: Duration to display.
         """
@@ -188,7 +182,7 @@ class Presenter:
         Displays the break screen with a countdown timer.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary containing the 'parameter' key for remaining time.
             duration: Duration to display.
         """
@@ -211,7 +205,7 @@ class Presenter:
         Displays the trial introduction instructions or visual cues.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary containing the trial type parameter.
             duration: Duration to display.
         """
@@ -257,10 +251,10 @@ class Presenter:
     def process_robot_intro(self, state, parameters, duration):
         """
         Updates the screen during robot movement.
-        NOTE: The user can provide robot movement feedback to the subject here.
+        NOTE: The user can provide robot movement feedback to the participant here.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary containing robot movement parameters.
             duration: Duration to display.
         """
@@ -292,7 +286,7 @@ class Presenter:
         Displays the visual cue for the actual trial (usually a fixation cross).
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary containing trial parameters.
             duration: Duration to display.
         """
@@ -311,7 +305,7 @@ class Presenter:
         Displays the result of a trial classification.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary containing the result parameter.
             duration: Duration to display.
         """
@@ -336,10 +330,10 @@ class Presenter:
 
     def process_iti(self, state, parameter, duration):
         """
-        Handles the Inter-Trial Interval (ITI) state.
+        Handles the inter-trial interval (ITI) state.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameter: State parameter.
             duration: Duration.
         """
@@ -352,7 +346,7 @@ class Presenter:
         Displays information about the upcoming measurement block.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary containing the block number.
             duration: Duration to display.
         """
@@ -370,7 +364,7 @@ class Presenter:
         Displays instructions for a control block.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary of parameters.
             duration: Duration to display.
         """
@@ -385,10 +379,10 @@ class Presenter:
 
     def process_resting_state(self, state, parameters, duration):
         """
-        Displays instructions for the resting state measurement.
+        Displays instructions for the resting-state measurement.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary of parameters.
             duration: Duration to display.
         """
@@ -407,7 +401,7 @@ class Presenter:
         Displays the finish screen and closes the window if requested.
 
         Args:
-            state: Current state.
+            state: Current State.
             parameters: Dictionary containing the countdown/finish parameter.
             duration: Duration to display.
         """
@@ -427,7 +421,7 @@ class Presenter:
     # Main processing method.
     def process(self, stimulus_type, parameters):
         """
-        Main entry point for processing different states and their visual representation.
+        Main entry point for processing different states.
 
         Args:
             stimulus_type: The type of stimulus/state to process.
