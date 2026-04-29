@@ -21,7 +21,7 @@ This project is licensed under the GPL v3 License - see the [LICENSE](https://gi
 
 ## Overview
 
-The system operates within the [NeuroSimo](https://github.com/NeuroSimo/neurosimo) environment (specifically designed to work with version [v0.1.0](https://github.com/NeuroSimo/neurosimo/commits/v0.1.0)), coordinating real-time EEG processing, visual stimuli, and robotically guided TMS to provide brain-state-dependent stimulation.
+The system operates within the [NeuroSimo](https://github.com/NeuroSimo/neurosimo) environment (designed to work with version [v0.1.0](https://github.com/NeuroSimo/neurosimo/commits/v0.1.0)), coordinating real-time EEG processing, visual stimuli, and robotically guided TMS to provide brain-state-dependent stimulation.
 
 ### Key features:
 - **Real-time EEG processing and classification**: Preprocessing and decoding of motor execution/imagery states from EEG using `mneflow` and `sklearn`.
