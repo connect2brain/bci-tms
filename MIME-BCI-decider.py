@@ -1,16 +1,6 @@
 import time
 import multiprocessing
 from enum import Enum
-from sklearn.svm import SVC
-from sklearn.model_selection import StratifiedKFold, GridSearchCV
-from sklearn.pipeline import make_pipeline
-from sklearn.decomposition import PCA
-from sklearn.preprocessing import StandardScaler
-from mne.decoding import (
-    Scaler,
-    SlidingEstimator,
-    Vectorizer
-)
 from mne.filter import filter_data
 import mneflow
 import numpy as np
@@ -237,7 +227,7 @@ class StateFactory:
 
     def append_iti(self, duration, checkpoint=False):
         """
-        Appends an Inter-Trial Interval (ITI) state.
+        Appends an inter-trial interval (ITI) state.
 
         Args:
             duration (float): Duration of the ITI.
@@ -474,7 +464,7 @@ class Classifier:
 
     def initialize_decoder(self):
         """
-        Loads the pre-trained model using mneflow.
+        Loads the pre-trained classifier model using mneflow.
 
         Returns:
             The loaded model instance.
@@ -530,8 +520,8 @@ class Classifier:
 
 def preprocess(eeg_samples, sampling_frequency, target_sfreq=125, eps=1e-12):
     """
-    Applies standard preprocessing steps to EEG data: filtering, downsampling,
-    referencing, and normalization.
+    Preprocesses EEG data with filtering, downsampling,
+    rereferencing, and normalization.
 
     Args:
         eeg_samples: Raw EEG data.
@@ -589,7 +579,6 @@ class Decider:
     """
     NUMBER_OF_TRIALS = 10
     NUMBER_OF_EPOCHS = NUMBER_OF_TRIALS * 3
-    UPPER_LIMIT_OF_TRAINING_DURATION = 500  # seconds
     BREAK_DURATION = 20
     LONG_BREAK_DURATION = 120
     TRIAL_DURATION = 2.008 #in seconds
@@ -597,7 +586,7 @@ class Decider:
     ARROW_DURATION = 1
     RESTING_INTRO_DURATION = 6
     RESTING_DURATION = 120
-    TOTAL_NUMBER_OF_BLOCKS = 20 ##CHECK HERE
+    TOTAL_NUMBER_OF_BLOCKS = 20
     MINIMUM_DELAY_BEFORE_PULSE = 0.050
 
     def __init__(self, num_of_eeg_channels, num_of_emg_channels, sampling_frequency):
@@ -636,7 +625,7 @@ class Decider:
         # Initialize mTMS targets.
         self.targets = [TARGET_C3, TARGET_C4]
 
-        # Open a file with the current timestamp formatted as %Y-%m-%d-%H-%M-%S. Append a path
+        # Open a file with the current timestamp.
         path = '../eeg_recorder/preprocessed/'
         filename = time.strftime("%Y-%m-%d-%H-%M-%S") + "_triggers.txt"
 
@@ -726,8 +715,6 @@ class Decider:
         # Create the classifier.
         self.classifier = Classifier()
 
-        self.warm_up_rounds = 2
-
     def get_configuration(self):
         """
         Returns the initial configuration for the decider.
@@ -786,10 +773,10 @@ class Decider:
         delay = np.round(np.random.uniform(1, 3), 2)
         second_time = first_time + delay
 
-        if condition == TrialResults.RIGHT.value: # C3
+        if condition == TrialResults.RIGHT.value: # Guide stimulation to left M1 (C3 target)
             TARGET = TARGET_C3
 
-        elif condition == TrialResults.LEFT.value: # C4
+        elif condition == TrialResults.LEFT.value: # Guide stimulation to right M1 (C4 target)
             TARGET = TARGET_C4
         else:
             return
