@@ -4,7 +4,7 @@ This repository contains the core logic for an integrated brain-computer interfa
 
 ## References
 
-Coming soon!
+Renan H. Matsuda, Matilda Makkonen, Ivan Zubarev, Olli-Pekka Kahilakoski, Leevi A. Kinnunen, Mila Nurminen, Simo-Pekka Simonaho, Risto J. Ilmoniemi, Victor H. Souza, and Pantelis Lioumis. **EEG-guided robotic control of transcranial magnetic stimulation**. BioRxiv preprint (2026). [https://doi.org/10.64898/2026.05.15.725366](https://doi.org/10.64898/2026.05.15.725366)
 
 ## Key contributors
 
